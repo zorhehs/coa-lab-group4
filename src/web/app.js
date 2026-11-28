@@ -1276,37 +1276,40 @@ function barChartSVG({ title, subtitle, cats, series, stacked, fmt, ylabel, xlab
   const y = (v) => pt + ph - ph * Math.min(v, top) / top;
   let o = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, Menlo, monospace" font-size="11">`;
   const T = theme();
+  o += '<defs>' + series.map((s, i) => `<linearGradient id="cg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}"/><stop offset="1" stop-color="${s.color}" stop-opacity=".5"/></linearGradient>`).join('') + '</defs>';
   o += `<text x="${pl}" y="22" fill="${T.accent}" font-size="12" letter-spacing="1">${esc(title.toUpperCase())}</text>`;
   o += `<text x="${pl}" y="38" fill="${T.muted}" font-size="9.5">${esc(subtitle)}</text>`;
   for (let i = 0; i <= 5; i++) {
     const yy = pt + ph - ph * i / 5, val = top * i / 5;
-    o += `<line x1="${pl}" y1="${yy}" x2="${pl + pw}" y2="${yy}" stroke="${T.hair}" stroke-dasharray="2 4"/>`;
+    o += `<line x1="${pl}" y1="${yy}" x2="${pl + pw}" y2="${yy}" stroke="${T.hair}" stroke-opacity=".7"${i ? ' stroke-dasharray="2 4"' : ''}/>`;
     o += `<text x="${pl - 8}" y="${yy}" fill="${T.muted}" text-anchor="end" dominant-baseline="middle" font-size="10">${top > 1 ? +val.toFixed(2) : val.toFixed(2)}</text>`;
   }
   o += `<text x="14" y="${pt + ph / 2}" fill="${T.muted}" font-size="9.5" transform="rotate(-90 14 ${pt + ph / 2})" text-anchor="middle" letter-spacing="1">${esc(ylabel)}</text>`;
   const gw = pw / Math.max(1, cats.length);
   const n = stacked ? 1 : Math.max(1, shown.length);
-  const bw = Math.max(4, (gw * 0.7 - 3 * (n - 1)) / n);
+  const bw = Math.min(stacked ? 72 : 56, Math.max(4, (gw * 0.7 - 4 * (n - 1)) / n));
+  const groupW = n * bw + 4 * (n - 1);
   cats.forEach((c, ci) => {
-    const gx = pl + ci * gw + gw * 0.15;
+    const gx = pl + ci * gw + (gw - groupW) / 2;
     if (stacked) {
       let acc = 0;
       series.forEach((s) => {
         const v = s.values[ci]; if (v === null || v === undefined || s.hidden) return;
         const y0 = y(acc), y1 = y(acc + v);
-        o += `<rect class="bar" data-ci="${ci}" data-si="${series.indexOf(s)}" x="${gx + (gw * 0.7 - bw) / 2}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${s.color}" opacity=".9"/>`;
-        if (v > 0 && y0 - y1 > 12) o += `<text x="${gx + gw * 0.35}" y="${(y0 + y1) / 2}" fill="${T.lcd}" font-size="9.5" text-anchor="middle" dominant-baseline="middle">${fmt(v)}</text>`;
+        o += `<rect class="bar" data-ci="${ci}" data-si="${series.indexOf(s)}" x="${gx}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${s.color}" opacity=".92"/>`;
+        if (v > 0 && y0 - y1 > 12) o += `<text x="${gx + bw / 2}" y="${(y0 + y1) / 2}" fill="${T.lcd}" font-size="9.5" text-anchor="middle" dominant-baseline="middle">${fmt(v)}</text>`;
         acc += v;
       });
-      o += `<text x="${gx + gw * 0.35}" y="${y(acc) - 4}" fill="${T.text}" font-size="9.5" text-anchor="middle">${fmt(acc)}</text>`;
+      o += `<text x="${gx + bw / 2}" y="${y(acc) - 6}" fill="${T.text}" font-size="10" text-anchor="middle">${fmt(acc)}</text>`;
     } else {
       shown.forEach((s) => {
         const si = series.indexOf(s), v = s.values[ci];
-        const x = gx + shown.indexOf(s) * (bw + 3);
+        const x = gx + shown.indexOf(s) * (bw + 4);
         if (v === null || v === undefined) { o += `<text x="${x + bw / 2}" y="${pt + ph - 6}" fill="${T.dim}" font-size="9" text-anchor="middle">n/a</text>`; return; }
-        o += `<rect class="bar" data-ci="${ci}" data-si="${si}" x="${x}" y="${Math.min(y(v), pt + ph - 2)}" width="${bw}" height="${Math.max(2, pt + ph - y(v))}" fill="${s.color}" opacity=".9"/>`;
-        o += `<rect x="${x}" y="${y(v)}" width="${bw}" height="2" fill="#fff"/>`;
-        o += `<text x="${x + bw / 2}" y="${y(v) - 4}" fill="${T.text}" font-size="9" text-anchor="middle">${fmt(v)}</text>`;
+        const yt = Math.min(y(v), pt + ph - 2), r = Math.min(4, bw / 4);
+        o += `<path class="bar" data-ci="${ci}" data-si="${si}" d="M${x},${pt + ph}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${pt + ph}Z" fill="url(#cg${si})"/>`;
+        o += `<rect x="${x}" y="${yt}" width="${bw}" height="1.5" rx=".75" fill="${s.color}"/>`;
+        o += `<text x="${x + bw / 2}" y="${yt - 6}" fill="${T.text}" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
       });
     }
     o += `<text x="${pl + ci * gw + gw / 2}" y="${pt + ph + 16}" fill="${T.text}" text-anchor="middle" font-size="10.5">${esc(c)}</text>`;
@@ -1327,11 +1330,11 @@ function barChartSVG({ title, subtitle, cats, series, stacked, fmt, ylabel, xlab
 /* ---- chart tooltip: hover a bar for its numbers; the matching table row lights up ---- */
 function hideChartTip() {
   const tip = $('#chartTip'); if (tip) tip.hidden = true;
-  const svg = $('#chartOut svg'); if (svg) { svg.classList.remove('hovering'); svg.querySelectorAll('rect.bar.hot').forEach((r) => r.classList.remove('hot')); }
+  const svg = $('#chartOut svg'); if (svg) { svg.classList.remove('hovering'); svg.querySelectorAll('.bar.hot').forEach((r) => r.classList.remove('hot')); }
   $$('#sweepTable tr.hot').forEach((r) => r.classList.remove('hot'));
 }
 function chartHover(ev) {
-  const bar = ev.target.closest ? ev.target.closest('rect.bar') : null;
+  const bar = ev.target.closest ? ev.target.closest('.bar') : null;
   const svg = $('#chartOut svg');
   const v = state.sweepView;
   if (!bar || !svg || !v) { hideChartTip(); return; }
@@ -1365,7 +1368,7 @@ function chartHover(ev) {
   if (y < 4) y = ev.clientY - host.top + 16;
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
   svg.classList.add('hovering');
-  svg.querySelectorAll('rect.bar').forEach((r) => r.classList.toggle('hot', Number(r.dataset.ci) === ci && (v.stacked || Number(r.dataset.si) === si)));
+  svg.querySelectorAll('.bar').forEach((r) => r.classList.toggle('hot', Number(r.dataset.ci) === ci && (v.stacked || Number(r.dataset.si) === si)));
   const trs = $$('#sweepTable tbody tr, #sweepTable tr');
   trs.forEach((tr) => tr.classList.remove('hot'));
   if (row) { const idx = v.rows.indexOf(row); const tr = $(`#sweepTable tr[data-i="${idx}"]`); if (tr) tr.classList.add('hot'); }

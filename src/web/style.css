@@ -737,9 +737,9 @@ textarea#pasteArea::placeholder { color: var(--dim); }
   background: var(--panel-2); border: 1px solid var(--hair);
 }
 .chart svg { display: block; width: 100%; height: auto; }
-.chart svg rect.bar { cursor: crosshair; transition: opacity var(--t-fast) var(--ease); }
-.chart svg.hovering rect.bar { opacity: .3; }
-.chart svg.hovering rect.bar.hot { opacity: 1; }
+.chart svg .bar { cursor: crosshair; transition: opacity var(--t-fast) var(--ease); }
+.chart svg.hovering .bar { opacity: .3; }
+.chart svg.hovering .bar.hot { opacity: 1; }
 .chart svg .legend-item { cursor: pointer; }
 .chart svg .legend-item.off { opacity: .35; }
 .chart-empty {
