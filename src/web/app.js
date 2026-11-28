@@ -631,7 +631,7 @@ function renderBus(e, pulse) {
   };
   set('#ledMemR', !!(e && e.mem_read), 'blue');
   set('#ledMemW', !!(e && e.mem_write), 'violet');
-  set('#ledWb', !!(e && e.writeback), 'teal');
+  set('#ledWb', !!(e && e.writeback), 'violet');
   set('#ledVc', !!(e && e.result === 'VICTIM'), 'blue');
   let note = 'memory bus idle';
   if (e) {
@@ -893,8 +893,8 @@ const COUNTER_GROUPS = [
   ['ACCESSES', [['accesses', 'TOTAL', ''], ['reads', 'READS', 'blue'], ['writes', 'WRITES', 'violet'],
                 ['hits', 'HITS', 'green'], ['misses', 'MISSES', 'red'], ['read_misses', 'READ MISSES', ''], ['write_misses', 'WRITE MISSES', '']]],
   ['MISSES BY TYPE', [['compulsory', 'COMPULSORY', 'teal'], ['capacity', 'CAPACITY', 'violet'], ['conflict', 'CONFLICT', 'red'], ['victim_hits', 'VICTIM HITS', 'blue']]],
-  ['MEMORY', [['mem_reads', 'READS', ''], ['mem_writes', 'WRITES', ''], ['writebacks', 'WRITE-BACKS', 'teal'],
-              ['dirty_lines', 'DIRTY LINES', '']]],
+  ['MEMORY', [['mem_reads', 'READS', ''], ['mem_writes', 'WRITES', ''], ['writebacks', 'WRITE-BACKS', 'violet'],
+              ['dirty_lines', 'DIRTY LINES', 'violet']]],
 ];
 function renderCounters() {
   const s = currentStats();

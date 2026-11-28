@@ -1274,3 +1274,27 @@ body { background: var(--bg); }
   .insp-head .filter, .insp-head input { min-width: 0; width: 96px; }
   .stage-grid { grid-template-columns: minmax(0, 1fr) 372px; }
 }
+
+/* ---- cache array colour: each mark means one thing ------------------ */
+/* dirty lines come from writes, so they share the write colour; valid stays green */
+.dot.dirty, .cell .d.on { background: var(--violet); }
+.cell .ghost.dirty { color: var(--violet); }
+.led.on-violet { background: var(--violet); }
+/* LRU age is secondary information: a quiet neutral bar, not a third saturated colour */
+.cell .age { height: 2px; bottom: 4px; }
+.cell .age i.on { background: rgba(var(--tint-rgb),.42); }
+.cell .age i { background: rgba(var(--tint-rgb),.08); }
+.cell.empty .age i { background: rgba(var(--tint-rgb),.05); }
+.dot.age { background: linear-gradient(90deg, rgba(var(--tint-rgb),.42) 50%, rgba(var(--tint-rgb),.1) 50%); height: 3px; }
+/* no alternating bands; the set label sits on the same surface as its row */
+.set-row.alt, :root[data-theme="light"] .set-row.alt { background: transparent; }
+.set-row.alt .set-label, .set-label { background: var(--panel-2); }
+.set-row.current .set-label { background: linear-gradient(rgba(var(--accent-rgb),.09), rgba(var(--accent-rgb),.09)), var(--panel-2); }
+:root[data-theme="light"] .set-row.current .set-label { background: linear-gradient(rgba(var(--accent-rgb),.08), rgba(var(--accent-rgb),.08)), var(--panel-2); }
+/* experiments: no empty table frame before the first sweep */
+.exp-table:empty { display: none; }
+/* the sticky set label starts at the row edge, so scrolled ways never peek out to its left */
+.set-row { padding-left: 0; }
+.set-label { width: 60px; }
+.way-head { padding-left: 0; }
+.set-row.current .set-label { box-shadow: inset 3px 0 0 var(--accent); }
