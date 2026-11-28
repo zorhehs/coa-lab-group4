@@ -780,8 +780,8 @@ function renderSpark() {
   line(0, done, theme().green, 1.5);
   if (done > 0) {
     const cx = X(done - 1), cy = Y(pts[done - 1]);
-    ctx.fillStyle = theme().accent; ctx.shadowColor = `rgba(${theme().accentRgb},.8)`; ctx.shadowBlur = 6;
-    ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = theme().accent;
+    ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, Math.PI * 2); ctx.fill();
   }
   val.textContent = done > 0 ? pts[done - 1].toFixed(3) : '—';
 }
@@ -1276,7 +1276,6 @@ function barChartSVG({ title, subtitle, cats, series, stacked, fmt, ylabel, xlab
   const y = (v) => pt + ph - ph * Math.min(v, top) / top;
   let o = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, Menlo, monospace" font-size="11">`;
   const T = theme();
-  o += '<defs>' + series.map((s, i) => `<linearGradient id="cg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}"/><stop offset="1" stop-color="${s.color}" stop-opacity=".5"/></linearGradient>`).join('') + '</defs>';
   o += `<text x="${pl}" y="22" fill="${T.accent}" font-size="12" letter-spacing="1">${esc(title.toUpperCase())}</text>`;
   o += `<text x="${pl}" y="38" fill="${T.muted}" font-size="9.5">${esc(subtitle)}</text>`;
   for (let i = 0; i <= 5; i++) {
@@ -1306,9 +1305,8 @@ function barChartSVG({ title, subtitle, cats, series, stacked, fmt, ylabel, xlab
         const si = series.indexOf(s), v = s.values[ci];
         const x = gx + shown.indexOf(s) * (bw + 4);
         if (v === null || v === undefined) { o += `<text x="${x + bw / 2}" y="${pt + ph - 6}" fill="${T.dim}" font-size="9" text-anchor="middle">n/a</text>`; return; }
-        const yt = Math.min(y(v), pt + ph - 2), r = Math.min(4, bw / 4);
-        o += `<path class="bar" data-ci="${ci}" data-si="${si}" d="M${x},${pt + ph}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + bw - r}Q${x + bw},${yt} ${x + bw},${yt + r}V${pt + ph}Z" fill="url(#cg${si})"/>`;
-        o += `<rect x="${x}" y="${yt}" width="${bw}" height="1.5" rx=".75" fill="${s.color}"/>`;
+        const yt = Math.min(y(v), pt + ph - 2);
+        o += `<rect class="bar" data-ci="${ci}" data-si="${si}" x="${x}" y="${yt}" width="${bw}" height="${pt + ph - yt}" fill="${s.color}"/>`;
         o += `<text x="${x + bw / 2}" y="${yt - 6}" fill="${T.text}" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
       });
     }

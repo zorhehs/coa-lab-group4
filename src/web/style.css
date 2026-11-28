@@ -38,11 +38,11 @@
   --blue-rgb: 96,165,250;
   --violet: #A78BFA;
   --violet-rgb: 167,139,250;
-  --accent-glow: rgba(var(--accent-rgb),.35);
-  --teal-glow: rgba(var(--teal-rgb),.4);
-  --green-glow: rgba(var(--green-rgb),.45);
-  --red-glow: rgba(var(--red-rgb),.45);
-  --blue-glow: rgba(var(--blue-rgb),.45);
+  --accent-glow: transparent;
+  --teal-glow: transparent;
+  --green-glow: transparent;
+  --red-glow: transparent;
+  --blue-glow: transparent;
   --lcd: #000000;
   --lcd-edge: #1A1A1D;
   --well: #000000;
@@ -164,7 +164,7 @@ code { font-family: var(--mono); }
 .busy-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; background: rgba(var(--accent-rgb),.1); }
 .busy-bar::after {
   content: ""; position: absolute; top: 0; bottom: 0; width: 30%; left: -30%;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background: var(--accent);
   animation: busySweep 1.1s linear infinite;
 }
 @keyframes busySweep { to { left: 100%; } }
@@ -201,7 +201,7 @@ code { font-family: var(--mono); }
 .led.on-accent { background: var(--accent); box-shadow: 0 0 4px var(--accent-glow); }
 .led.on-teal { background: var(--teal); box-shadow: 0 0 4px var(--teal-glow); }
 .led.on-blue { background: var(--blue); box-shadow: 0 0 4px var(--blue-glow); }
-.led.on-violet { background: var(--violet); box-shadow: 0 0 4px rgba(var(--violet-rgb),.4); }
+.led.on-violet { background: var(--violet); }
 .led.blink { animation: blink 1s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
 
@@ -1148,11 +1148,11 @@ body:not(.setup-open) .setup .ind { transition: none; }
   --blue-rgb: 37,99,235;
   --violet: #7C3AED;
   --violet-rgb: 124,58,237;
-  --accent-glow: rgba(var(--accent-rgb),.28);
-  --teal-glow: rgba(var(--teal-rgb),.28);
-  --green-glow: rgba(var(--green-rgb),.28);
-  --red-glow: rgba(var(--red-rgb),.28);
-  --blue-glow: rgba(var(--blue-rgb),.28);
+  --accent-glow: transparent;
+  --teal-glow: transparent;
+  --green-glow: transparent;
+  --red-glow: transparent;
+  --blue-glow: transparent;
   --lcd: #FAF9F6;
   --lcd-edge: #E8E6E1;
   --well: #FFFFFF;
@@ -1169,8 +1169,8 @@ body:not(.setup-open) .setup .ind { transition: none; }
   --veil: rgba(255,255,255,.74);
 }
 /* light mode: soft shadows instead of heavy black ones */
-:root[data-theme="light"] .module, :root[data-theme="light"] .kpi { box-shadow: 0 1px 2px rgba(28,25,23,.05), 0 6px 18px -8px rgba(28,25,23,.08); }
-:root[data-theme="light"] .setup { box-shadow: 12px 0 40px rgba(28,25,23,.12); }
+:root[data-theme="light"] .module, :root[data-theme="light"] .kpi { box-shadow: none; }
+:root[data-theme="light"] .setup { box-shadow: 1px 0 0 var(--hair); }
 :root[data-theme="light"] .toast, :root[data-theme="light"] .chart-tip { box-shadow: 0 8px 24px rgba(16,16,24,.12); }
 :root[data-theme="light"] .overlay .module { box-shadow: 0 24px 60px rgba(16,16,24,.18); }
 :root[data-theme="light"] .result-badge.HIT, :root[data-theme="light"] .result-badge.MISS, :root[data-theme="light"] .result-badge.VICTIM { background-color: var(--panel); }
@@ -1183,99 +1183,65 @@ body:not(.setup-open) .setup .ind { transition: none; }
 :root[data-theme="light"] .tbtn-theme .i-moon { display: none; }
 body.theme-swap, body.theme-swap * { transition: none !important; }
 
-/* ---- final touches ---------------------------------------------------- */
-/* a thin orange rule under the top bar and on the active stage card heads ties the accent together */
-.topbar { box-shadow: inset 0 -1px 0 var(--hair); }
-.topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),.55) 30%, rgba(var(--accent-rgb),.55) 70%, transparent); }
-.btn-accent { font-weight: 600; letter-spacing: .04em; }
-.btn-accent:active { transform: translateY(1px); }
+/* ==================================================================== */
+/*  Final pass: flat surfaces, hairlines, one accent, colour only on data */
+/* ==================================================================== */
+:root { --cell-h: 38px; --r-card: 6px; }
+body { background: var(--bg); }
+
+/* logo: a plain 2x2 cache glyph, one line lit in the accent */
+.brand-mark { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--hair-2); box-shadow: none; background:
+  linear-gradient(var(--dim) 0 0) 3px 3px / 5px 5px no-repeat,
+  linear-gradient(var(--dim) 0 0) 9px 3px / 5px 5px no-repeat,
+  linear-gradient(var(--dim) 0 0) 3px 9px / 5px 5px no-repeat,
+  linear-gradient(var(--accent) 0 0) 9px 9px / 5px 5px no-repeat,
+  var(--panel); }
+
+/* top bar: a hairline, nothing more */
+.topbar { box-shadow: none; border-bottom: 1px solid var(--hair); }
+
+/* play is the one filled control; flat, no halo */
+.tbtn-play, .tbtn-play:hover, .tbtn-play.playing { color: #FFFFFF; background: var(--accent); border-color: var(--accent); box-shadow: none; }
+.tbtn-play:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+:root:not([data-theme="light"]) .tbtn-play, :root:not([data-theme="light"]) .tbtn-play:hover, :root:not([data-theme="light"]) .tbtn-play.playing { color: #1A0D03; }
+:root:not([data-theme="light"]) .tbtn-play:hover { background: #FDA45F; border-color: #FDA45F; }
+
+/* primary buttons: outlined in dark, solid in light; no glow either way */
+.btn-accent { font-weight: 600; letter-spacing: .04em; box-shadow: none; }
 :root[data-theme="light"] .btn-accent { color: #FFFFFF; background: var(--accent); border-color: var(--accent); }
 :root[data-theme="light"] .btn-accent:hover { color: #FFFFFF; background: var(--accent-hi); border-color: var(--accent-hi); }
-:root[data-theme="light"] .kpi-val { color: var(--text-strong); }
-:root[data-theme="light"] .kpi-val.green { color: var(--green); } :root[data-theme="light"] .kpi-val.red { color: var(--red); }
-:root[data-theme="light"] .set-row.current { background: rgba(var(--accent-rgb),.07); }
-:root[data-theme="light"] .lcd, :root[data-theme="light"] .lcd-input { box-shadow: inset 0 1px 2px rgba(28,25,23,.05); }
-:root[data-theme="light"] ::selection { background: rgba(var(--accent-rgb),.22); }
-.kpi { transition: border-color var(--t-med) var(--ease), transform var(--t-med) var(--ease); }
+
+/* headline cards: same surface as every other card; numbers in the text colour, the label says what they are */
+.kpi { box-shadow: none; transition: border-color var(--t-med) var(--ease); }
 .kpi:hover { border-color: var(--hair-2); }
+.kpi-val, .kpi-val.green, .kpi-val.red,
+:root[data-theme="light"] .kpi-val, :root[data-theme="light"] .kpi-val.green, :root[data-theme="light"] .kpi-val.red { color: var(--text-strong); }
+.kpi-val { font-weight: 500; letter-spacing: -.02em; }
+.kpi-foot { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.kpi-foot b { color: var(--text-strong); }
 
-/* ==================================================================== */
-/*  Fifth pass: colour with purpose, and let the array use its space     */
-/* ==================================================================== */
-:root { --cell-h: 38px; }
-/* a faint warm glow behind the top of the page; the page itself stays black */
-body { background: radial-gradient(1100px 320px at 50% -140px, rgba(var(--accent-rgb),.07), transparent 70%) no-repeat, var(--bg); }
-:root[data-theme="light"] body { background: radial-gradient(1100px 320px at 50% -140px, rgba(var(--accent-rgb),.08), transparent 70%) no-repeat, var(--bg); }
-
-/* logo: a 2x2 cache with one line lit, on an orange tile */
-.brand-mark { width: 20px; height: 20px; border-radius: 6px; border: 0; background:
-  linear-gradient(rgba(12,10,9,.82) 0 0) 5px 5px / 4px 4px no-repeat,
-  linear-gradient(rgba(12,10,9,.82) 0 0) 11px 5px / 4px 4px no-repeat,
-  linear-gradient(rgba(12,10,9,.82) 0 0) 5px 11px / 4px 4px no-repeat,
-  linear-gradient(#FFFFFF 0 0) 11px 11px / 4px 4px no-repeat,
-  linear-gradient(135deg, #FDBA74, #FB923C 50%, #EA580C);
-  box-shadow: 0 0 14px rgba(var(--accent-rgb),.35); }
-
-/* the play key is the primary action: filled with the accent */
-.tbtn-play { color: #160A02; background: var(--accent); border-color: var(--accent); }
-.tbtn-play:hover { color: #160A02; background: var(--accent-hi); border-color: var(--accent-hi); }
-:root[data-theme="light"] .tbtn-play, :root[data-theme="light"] .tbtn-play:hover { color: #FFFFFF; }
-.tbtn-play.playing { color: #160A02; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18), 0 0 16px rgba(var(--accent-rgb),.35); }
-:root[data-theme="light"] .tbtn-play.playing { color: #FFFFFF; }
-
-/* card titles carry a small accent marker */
-.mod-title { display: inline-flex; align-items: center; gap: 8px; }
-.mod-title::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); flex: none; }
-
-/* headline cards: each metric owns a colour, shown as a top rule and a soft corner wash */
-.kpi { --kc-rgb: var(--tint-rgb); }
-.kpi-hit { --kc-rgb: var(--green-rgb); }
-.kpi-miss { --kc-rgb: var(--red-rgb); }
-.kpi-amat { --kc-rgb: var(--accent-rgb); }
-.kpi-mix { --kc-rgb: var(--teal-rgb); }
-.kpi-traffic { --kc-rgb: var(--blue-rgb); }
-.kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgb(var(--kc-rgb)); opacity: .85; pointer-events: none; }
-.kpi-mix::before { background: linear-gradient(90deg, var(--teal), var(--violet), var(--red)); }
-.kpi::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(140% 90% at 0 0, rgba(var(--kc-rgb),.07), transparent 55%); }
-.kpi > * { position: relative; z-index: 1; }
-.kpi-amat .kpi-val { color: var(--accent); }
-.kpi-traffic .kpi-val { color: var(--blue); }
-:root[data-theme="light"] .kpi-amat .kpi-val { color: var(--accent); }
-:root[data-theme="light"] .kpi-traffic .kpi-val { color: var(--blue); }
-.kpi-traffic .kpi-val small, .kpi-amat .kpi-val small { color: var(--muted); }
-
-/* the cache array stretches to fill its card instead of huddling on the left */
-.way-head .way, .cell { flex: 1 1 var(--cell-w); min-width: var(--cell-w); max-width: 240px; width: auto; }
-.cell { grid-template-columns: 10px 10px 1fr; padding: 0 10px; }
+/* the cache array stretches its ways across the card */
+.way-head .way, .cell { flex: 1 1 var(--cell-w); min-width: var(--cell-w); max-width: 320px; width: auto; }
+.cell { padding: 0 10px; }
 .cell .tagv { font-size: 13px; }
 .way-head .way { letter-spacing: .06em; }
 .way-head .way::before { content: "WAY "; color: var(--dim); }
 .way-head .set-label { visibility: hidden; }
-/* empty lines read as quiet slots, not a wall of dashes */
 .cell.empty { background: transparent; border-style: solid; border-color: var(--hair); }
 .cell.empty .tagv { color: var(--hair-2); }
 .cell.empty .v, .cell.empty .d { opacity: .55; }
-
-/* access log: the result is a small pill, the miss kind sits beside it */
-.log-row .r em { font-style: normal; padding: 1px 6px; border-radius: 3px; line-height: 1.4; }
-.log-row .r.HIT em { background: rgba(var(--green-rgb),.12); }
-.log-row .r.MISS em { background: rgba(var(--red-rgb),.12); }
-.log-row .r.VICTIM em { background: rgba(var(--blue-rgb),.12); }
-.log-row .op.W { color: var(--violet); }
-.log-row .op.R { color: var(--blue); }
-
-/* setup button and segmented controls pick up the accent when engaged */
-.seg button.active, .seg-ind button.active { font-weight: 600; }
-.btn-accent { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0); transition: box-shadow var(--t-med) var(--ease), background-color var(--t-fast) var(--ease); }
-.btn-accent:hover { box-shadow: 0 0 14px rgba(var(--accent-rgb),.25); }
-
-/* thin, theme-aware scrollbars everywhere */
-* { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
-.kpi-foot { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-/* light mode verdict: a clear tinted chip rather than a white box */
-:root[data-theme="light"] .result-badge.HIT { background-color: rgba(var(--green-rgb),.09); border-color: rgba(var(--green-rgb),.6); }
-:root[data-theme="light"] .result-badge.MISS { background-color: rgba(var(--red-rgb),.08); border-color: rgba(var(--red-rgb),.6); }
-:root[data-theme="light"] .result-badge.VICTIM { background-color: rgba(var(--blue-rgb),.08); border-color: rgba(var(--blue-rgb),.6); }
 :root[data-theme="light"] .cell.empty { background: var(--panel-2); }
+:root[data-theme="light"] .set-row.current { background: rgba(var(--accent-rgb),.06); }
+
+/* access log: result as coloured text, the miss kind beside it */
+.log-row .r em { font-style: normal; }
+
+/* verdict chip in light mode: tinted, not a white box */
+:root[data-theme="light"] .result-badge.HIT { background-color: rgba(var(--green-rgb),.07); border-color: rgba(var(--green-rgb),.5); }
+:root[data-theme="light"] .result-badge.MISS { background-color: rgba(var(--red-rgb),.06); border-color: rgba(var(--red-rgb),.5); }
+:root[data-theme="light"] .result-badge.VICTIM { background-color: rgba(var(--blue-rgb),.06); border-color: rgba(var(--blue-rgb),.5); }
+:root[data-theme="light"] .lcd, :root[data-theme="light"] .lcd-input { box-shadow: none; }
+:root[data-theme="light"] ::selection { background: rgba(var(--accent-rgb),.2); }
+
+.seg button.active, .seg-ind button.active { font-weight: 600; }
+* { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
