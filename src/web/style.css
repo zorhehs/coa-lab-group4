@@ -1117,56 +1117,56 @@ body:not(.setup-open) .setup .ind { transition: none; }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F5F4F1;
+  --bg: #ECEAE5;
   --panel: #FFFFFF;
-  --panel-2: #FBFAF8;
-  --panel-3: #F2F1ED;
-  --hair: #E8E6E1;
-  --hair-2: #D9D6CF;
+  --panel-2: #F9F8F6;
+  --panel-3: #F2F0EC;
+  --hair: #DCD8D0;
+  --hair-2: #C5BFB5;
   --tint-rgb: 28,25,23;
-  --text: #292524;
+  --text: #1C1917;
   --text-strong: #0C0A09;
-  --muted: #57534E;
-  --dim: #8F8982;
+  --muted: #44403C;
+  --dim: #6F6A63;
   --key: #FFFFFF;
   --key-hi: #FAF9F7;
-  --key-edge: #DCD9D2;
-  --key-edge-hi: #B5B0A8;
-  --press: #EFEDE9;
-  --accent: #EA580C;
+  --key-edge: #D0CAC0;
+  --key-edge-hi: #A29C94;
+  --press: #ECE9E4;
+  --accent: #E2550B;
   --accent-hi: #C2410C;
   --accent-dim: #FDBA74;
-  --accent-rgb: 234,88,12;
-  --teal: #0D9488;
-  --teal-rgb: 13,148,136;
+  --accent-rgb: 226,85,11;
+  --teal: #0F766E;
+  --teal-rgb: 15,118,110;
   --readout: #0C0A09;
   --green: #15803D;
   --green-rgb: 21,128,61;
-  --red: #E11D48;
-  --red-rgb: 225,29,72;
-  --blue: #2563EB;
-  --blue-rgb: 37,99,235;
-  --violet: #7C3AED;
-  --violet-rgb: 124,58,237;
+  --red: #DC2626;
+  --red-rgb: 220,38,38;
+  --blue: #1D4ED8;
+  --blue-rgb: 29,78,216;
+  --violet: #6D28D9;
+  --violet-rgb: 109,40,217;
   --accent-glow: transparent;
   --teal-glow: transparent;
   --green-glow: transparent;
   --red-glow: transparent;
   --blue-glow: transparent;
-  --lcd: #FAF9F6;
-  --lcd-edge: #E8E6E1;
+  --lcd: #F7F6F3;
+  --lcd-edge: #DCD8D0;
   --well: #FFFFFF;
-  --well-edge: #DCD9D2;
-  --off: #E7E5E0;
+  --well-edge: #D0CAC0;
+  --off: #DEDAD2;
   --knob: #FFFFFF;
   --knob-hi: #FFF7ED;
-  --tick: #D6D3CC;
-  --cell-edge: #DCD9D2;
-  --bit-on: #F2F1ED;
-  --scroll: #D6D3CC;
+  --tick: #C5BFB5;
+  --cell-edge: #D0CAC0;
+  --bit-on: #E9E6E0;
+  --scroll: #C5BFB5;
   --topbar-bg: rgba(255,255,255,.88);
-  --scrim: rgba(28,25,23,.26);
-  --veil: rgba(255,255,255,.74);
+  --scrim: rgba(28,25,23,.32);
+  --veil: rgba(240,238,234,.88);
 }
 /* light mode: soft shadows instead of heavy black ones */
 :root[data-theme="light"] .module, :root[data-theme="light"] .kpi { box-shadow: none; }
@@ -1245,3 +1245,32 @@ body { background: var(--bg); }
 
 .seg button.active, .seg-ind button.active { font-weight: 600; }
 * { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+
+/* ---- light mode for the projector ---------------------------------- */
+/* card heads sit on a faint band so each panel reads as a unit from the back of the room */
+:root[data-theme="light"] .mod-head { background: var(--panel-2); }
+:root[data-theme="light"] .module, :root[data-theme="light"] .kpi { border-color: var(--hair); }
+:root[data-theme="light"] .lbl { color: var(--muted); font-weight: 500; }
+:root[data-theme="light"] .kpi-val small { color: var(--muted); }
+/* the current set is the thing the audience should follow */
+:root[data-theme="light"] .set-row.current { background: rgba(var(--accent-rgb),.08); border-color: rgba(var(--accent-rgb),.5); box-shadow: inset 3px 0 0 var(--accent); }
+:root[data-theme="light"] .log-row.current { background: rgba(var(--accent-rgb),.08); }
+/* bits: zeros stay readable, ones are unmistakable */
+:root[data-theme="light"] .bit { color: #8A847C; }
+:root[data-theme="light"] .bit.one { color: var(--text-strong); font-weight: 600; }
+:root[data-theme="light"] .log-row .r, :root[data-theme="light"] .ctr .val { font-weight: 600; }
+:root[data-theme="light"] .cell { border-color: var(--cell-edge); }
+:root[data-theme="light"] .cell.hitcell { background: rgba(var(--green-rgb),.1); }
+:root[data-theme="light"] .cell.misscell { background: rgba(var(--red-rgb),.08); }
+:root[data-theme="light"] .cell.victimcell { background: rgba(var(--blue-rgb),.08); }
+:root[data-theme="light"] .note { color: var(--text); }
+
+/* projector widths (1100-1360px): keep the five headline cards on one row, keep tab labels on one line */
+.itab { white-space: nowrap; }
+@media (max-width: 1360px) and (min-width: 1101px) {
+  .kpis { grid-template-columns: 1.35fr 1fr 1fr 1.35fr 1.15fr; }
+  .kpi-val { font-size: 26px; }
+  .brand-sub { display: none; }
+  .insp-head .filter, .insp-head input { min-width: 0; width: 96px; }
+  .stage-grid { grid-template-columns: minmax(0, 1fr) 372px; }
+}
